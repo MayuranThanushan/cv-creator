@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { CVData, SectionKey } from "../types/cv";
 import { emptyCV, normalizeCV } from "../lib/normalize";
 
-export type EditorSection = "personal" | SectionKey | "design";
+export type EditorSection = "personal" | SectionKey | "design" | "ats";
 export type View = "landing" | "builder";
 
 export interface Store {

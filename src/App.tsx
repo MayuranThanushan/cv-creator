@@ -1,48 +1,36 @@
-import { useCVStore } from "./store/cvStore";
-import Stepper from "./components/common/Stepper";
-import LivePreview from "./components/preview/LivePreview";
-import ExportBar from "./components/common/ExportBar";
+import { lazy, Suspense } from "react";
+import { useCV } from "./store/cvStore";
+import { useUI } from "./store/ui";
+import { Header } from "./components/layout/Header";
+import { Landing } from "./components/layout/Landing";
+import { Toaster } from "./components/ui/Toast";
+import { WipeDialog } from "./components/layout/WipeDialog";
 
-import Step1 from "./components/steps/Step1PersonalInfo";
-import Step2 from "./components/steps/Step2Summary";
-import Step3 from "./components/steps/Step3Education";
-import Step4 from "./components/steps/Step4Experience";
-import Step5 from "./components/steps/Step5Skills";
-// Removed template selection step
+const Builder = lazy(() => import("./components/layout/Builder").then((m) => ({ default: m.Builder })));
+
+function BuilderFallback() {
+  return (
+    <div className="grid h-[calc(100dvh-3.5rem)] place-items-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
+    </div>
+  );
+}
 
 export default function App() {
-  const step = useCVStore((s) => s.step);
-
+  const view = useCV((s) => s.view);
+  const dialog = useUI((s) => s.dialog);
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <header className="bg-white shadow-sm ring-1 ring-gray-200">
-        <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
-            <h1 className="text-xl font-semibold tracking-tight">CV Creator</h1>
-            <span className="text-sm text-gray-500">Build a professional resume</span>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-6 py-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl shadow-sm ring-1 ring-gray-200 p-4">
-          <Stepper />
-          <div className="mt-4 space-y-4">
-            {step === 1 && <Step1 />}
-            {step === 2 && <Step2 />}
-            {step === 3 && <Step3 />}
-            {step === 4 && <Step4 />}
-            {step === 5 && <Step5 />}
-            {/* Step 6 removed; final step is 5 */}
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-sm ring-1 ring-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-gray-700">Live Preview</h2>
-            <ExportBar />
-          </div>
-          <LivePreview />
-        </div>
-      </main>
+    <div className="min-h-dvh">
+      <Header />
+      {view === "builder" ? (
+        <Suspense fallback={<BuilderFallback />}>
+          <Builder />
+        </Suspense>
+      ) : (
+        <Landing />
+      )}
+      {dialog === "wipe" && <WipeDialog />}
+      <Toaster />
     </div>
   );
 }

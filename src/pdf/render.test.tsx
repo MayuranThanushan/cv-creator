@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderPDF } from "./render";
-import { TEMPLATES } from "./templates";
+import { TEMPLATES } from "./templateList";
 import { emptyCV } from "../lib/normalize";
 import { sampleCV } from "../lib/sample";
 

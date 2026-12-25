@@ -8,7 +8,8 @@ const RENDER_WIDTH = 1100; // px per page bitmap; crisp on retina at typical pre
 
 async function pdfToImages(blob: Blob): Promise<string[]> {
   const pdfjs = await loadPdfJs();
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+  const loadingTask = pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) });
+  const doc = await loadingTask.promise;
   const urls: string[] = [];
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
@@ -21,7 +22,7 @@ async function pdfToImages(blob: Blob): Promise<string[]> {
     const img = await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), "image/png"));
     urls.push(URL.createObjectURL(img));
   }
-  await doc.destroy();
+  await loadingTask.destroy();
   return urls;
 }
 
@@ -30,7 +31,7 @@ async function pdfToImages(blob: Blob): Promise<string[]> {
  * with pdf.js so it works on every browser including mobile.
  * Debounced; keeps the previous render visible while the next is built.
  */
-export default function PdfPreview({ data, delay = 450 }: { data: CVData; delay?: number }) {
+export default function PdfPreview({ data, delay = 450, empty = false }: { data: CVData; delay?: number; empty?: boolean }) {
   const [pages, setPages] = useState<string[]>([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,13 +72,22 @@ export default function PdfPreview({ data, delay = 450 }: { data: CVData; delay?
             <div className="aspect-[1/1.414] w-full animate-pulse rounded-sm bg-white shadow-lg dark:bg-slate-800" />
           )}
           {pages.map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt={`CV page ${i + 1} of ${pages.length}`}
-              className="w-full rounded-sm bg-white shadow-[0_10px_40px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5"
-              draggable={false}
-            />
+            <div key={src} className="relative">
+              <img
+                src={src}
+                alt={`CV page ${i + 1} of ${pages.length}`}
+                className="w-full rounded-sm bg-white shadow-[0_10px_40px_-12px_rgba(15,23,42,0.35)] ring-1 ring-slate-900/5"
+                draggable={false}
+              />
+              {empty && i === 0 && (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center p-8">
+                  <div className="max-w-[16rem] text-center">
+                    <p className="text-sm font-semibold text-slate-700">Your CV appears here</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500">Start typing on the left. This preview is exactly what you'll download.</p>
+                  </div>
+                </div>
+              )}
+            </div>
           ))}
           {pages.length > 1 && (
             <p className="text-center text-xs text-slate-500 dark:text-slate-400">
