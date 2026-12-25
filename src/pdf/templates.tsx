@@ -1,7 +1,7 @@
 import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import type { CVData, FontId, TemplateId } from "../types/cv";
-import { contactLine, toSections, type Section } from "../lib/sections";
+import { contactHref, contactLine, toSections, type Section } from "../lib/sections";
 
 // Never hyphenate words: hyphen-split keywords hurt ATS matching.
 Font.registerHyphenationCallback((word) => [word]);
@@ -87,7 +87,6 @@ const LOOKS: Record<TemplateId, Look> = {
   },
 };
 
-const ensureUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : /^[\w.-]+@[\w.-]+$/.test(u) ? `mailto:${u}` : `https://${u}`);
 
 function SectionBlock({ s, look, fam, accent }: { s: Section; look: Look; fam: (typeof FAMILY)[FontId]; accent: string }) {
   const st = StyleSheet.create({
@@ -180,8 +179,8 @@ export function CVDocument({ data }: { data: CVData }) {
               <View style={st.contact}>
                 {contact.map((c, i) => (
                   <Text key={i}>
-                    {c.includes(".") && !c.includes(" ") ? (
-                      <Link src={ensureUrl(c)} style={st.link}>
+                    {contactHref(c) ? (
+                      <Link src={contactHref(c)} style={st.link}>
                         {c}
                       </Link>
                     ) : (
