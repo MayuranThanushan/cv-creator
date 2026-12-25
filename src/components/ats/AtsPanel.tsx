@@ -85,8 +85,8 @@ export function AtsPanel() {
                 <L.icon className={`mt-0.5 h-5 w-5 shrink-0 ${L.cls}`} />
                 <span className="flex-1">
                   <span className="block text-sm text-slate-800 dark:text-slate-200">{i.message}</span>
-                  <span className="mt-0.5 block text-xs capitalize text-slate-500 dark:text-slate-400">
-                    {L.label} · {i.section}
+                  <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                    {L.label} · {i.section.charAt(0).toUpperCase() + i.section.slice(1)}
                   </span>
                 </span>
                 <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-indigo-500" />

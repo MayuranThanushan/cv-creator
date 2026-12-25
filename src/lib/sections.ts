@@ -123,3 +123,13 @@ export function fileBaseName(data: CVData): string {
     .replace(/\s+/g, "_");
   return base ? `${base}_CV` : "CV";
 }
+
+/** Link target for one contact item: mailto, tel, https, or "" for plain text. */
+export function contactHref(item: string): string {
+  const c = item.trim();
+  if (/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(c)) return `mailto:${c}`;
+  if (/^\+?[\d\s().-]{7,}$/.test(c) && (c.match(/\d/g) ?? []).length >= 7) return `tel:${c.replace(/[^\d+]/g, "")}`;
+  if (/^https?:\/\//i.test(c)) return c;
+  if (!/\s/.test(c) && /^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?$/i.test(c)) return `https://${c}`;
+  return "";
+}

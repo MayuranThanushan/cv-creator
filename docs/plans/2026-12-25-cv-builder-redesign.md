@@ -1,6 +1,6 @@
 # CV Builder Redesign Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> Work through the tasks in order. Each step uses checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn the stepper prototype into a private, polished, section-based CV builder with PDF/GitHub import, 5 ATS-safe templates, ATS checker, and PDF/DOCX/TXT/JSON export.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, Vite 7, TypeScript, Zustand 5 (persist), Tailwind v4, @react-pdf/renderer, docx, pdfjs-dist, lucide-react, @dnd-kit/sortable, Vitest.
 
-**Spec:** `docs/superpowers/specs/2026-12-25-cv-builder-redesign-design.md`
+**Spec:** `docs/specs/2026-12-25-cv-builder-redesign-design.md`
 
 ## Global Constraints
 - No network calls carrying CV data. Only outbound: `https://api.github.com/users/{username}` and `/users/{username}/repos?sort=updated&per_page=100`.
