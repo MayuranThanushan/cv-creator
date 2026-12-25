@@ -6,6 +6,7 @@ import { Landing } from "./components/layout/Landing";
 import { Toaster } from "./components/ui/Toast";
 import { WipeDialog } from "./components/layout/WipeDialog";
 
+const ImportDialog = lazy(() => import("./components/import/ImportDialog").then((m) => ({ default: m.ImportDialog })));
 const Builder = lazy(() => import("./components/layout/Builder").then((m) => ({ default: m.Builder })));
 
 function BuilderFallback() {
@@ -30,6 +31,7 @@ export default function App() {
         <Landing />
       )}
       {dialog === "wipe" && <WipeDialog />}
+      <Suspense fallback={null}>{dialog === "pdf" && <ImportDialog />}</Suspense>
       <Toaster />
     </div>
   );
