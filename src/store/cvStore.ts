@@ -1,39 +1,60 @@
-import { create, type StateCreator } from "zustand";
-import type { CVData } from "../types/cv";
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import type { CVData, SectionKey } from "../types/cv";
+import { emptyCV, normalizeCV } from "../lib/normalize";
+
+export type EditorSection = "personal" | SectionKey | "design";
+export type View = "landing" | "builder";
 
 export interface Store {
-  step: number;
   data: CVData;
-  next: () => void;
-  prev: () => void;
-  update: (data: Partial<CVData>) => void;
+  view: View;
+  activeSection: EditorSection;
+  /** Mutate a draft copy of the CV. */
+  set: (fn: (draft: CVData) => void) => void;
+  replace: (data: CVData) => void;
+  reset: () => void;
+  setView: (view: View) => void;
+  setActiveSection: (s: EditorSection) => void;
 }
 
-const initialData: CVData = {
-  personal: {
-    name: "",
-    title: "",
-    email: "",
-    phone: "",
-    location: "",
-    website: "",
-    linkedin: "",
-  },
-  summary: "",
-  education: [],
-  experience: [],
-  skills: [],
-  certifications: [],
-};
+export const STORAGE_KEY = "cv-creator:v1";
 
-const storeCreator: StateCreator<Store> = (set) => ({
-  step: 1,
-  data: initialData,
+export const useCV = create<Store>()(
+  persist(
+    (set) => ({
+      data: emptyCV(),
+      view: "landing",
+      activeSection: "personal",
+      set: (fn) =>
+        set((s) => {
+          const draft = structuredClone(s.data);
+          fn(draft);
+          return { data: draft };
+        }),
+      replace: (data) => set({ data: normalizeCV(data) }),
+      reset: () => set({ data: emptyCV(), view: "landing", activeSection: "personal" }),
+      setView: (view) => set({ view }),
+      setActiveSection: (activeSection) => set({ activeSection }),
+    }),
+    {
+      name: STORAGE_KEY,
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({ data: s.data, view: s.view }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<Store>;
+        return {
+          ...current,
+          data: normalizeCV(p.data),
+          view: p.view === "builder" ? "builder" : "landing",
+        };
+      },
+    }
+  )
+);
 
-  next: () => set((s) => ({ step: s.step + 1 })),
-  prev: () => set((s) => ({ step: s.step - 1 })),
-
-  update: (data) => set((s) => ({ data: { ...s.data, ...data } })),
-});
-
-export const useCVStore = create<Store>(storeCreator);
+export function wipeAllData() {
+  useCV.persist.clearStorage();
+  useCV.getState().reset();
+}
