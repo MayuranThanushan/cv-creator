@@ -92,7 +92,12 @@ function itemsFor(key: SectionKey, d: CVData): SectionItem[] {
         meta: formatDate(c.date),
       }));
     case "languages":
-      return d.languages.map((l) => ({ heading: clean(l.name), sub: clean(l.level) }));
+      {
+        const langs = d.languages
+          .filter((l) => clean(l.name))
+          .map((l) => (clean(l.level) ? `${clean(l.name)} (${clean(l.level)})` : clean(l.name)));
+        return langs.length ? [{ text: langs.join(" · ") }] : [];
+      }
   }
 }
 
