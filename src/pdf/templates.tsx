@@ -170,7 +170,7 @@ export function CVDocument({ data }: { data: CVData }) {
   });
 
   return (
-    <Document title={p.name ? `${p.name} — CV` : "CV"} author={p.name || undefined} subject="Curriculum Vitae" creator="CV Creator" producer="CV Creator">
+    <Document title={p.name ? `${p.name} - CV` : "CV"} author={p.name || undefined} subject="Curriculum Vitae" creator="CV Creator" producer="CV Creator">
       <Page size="A4" style={st.page}>
         {(p.name || p.title || contact.length > 0) && (
           <View style={st.header}>

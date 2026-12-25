@@ -54,7 +54,8 @@ export const useCV = create<Store>()(
   )
 );
 
+/** Reset the CV and remove it from this device. Reset first: it would otherwise re-save the empty state. */
 export function wipeAllData() {
-  useCV.persist.clearStorage();
   useCV.getState().reset();
+  useCV.persist.clearStorage();
 }

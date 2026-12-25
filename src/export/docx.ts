@@ -87,7 +87,7 @@ export async function buildDocx(data: CVData): Promise<Blob> {
 
   const doc = new Document({
     creator: name || "CV",
-    title: name ? `${name} — CV` : "CV",
+    title: name ? `${name} - CV` : "CV",
     styles: { default: { document: { run: { font, size: 21 } } } },
     numbering: {
       config: [
