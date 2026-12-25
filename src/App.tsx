@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useCV } from "./store/cvStore";
 import { useUI } from "./store/ui";
 import { Header } from "./components/layout/Header";
@@ -18,9 +18,28 @@ function BuilderFallback() {
   );
 }
 
+/** Warm the builder and PDF engine while the landing page is idle (skipped on data-saver). */
+function usePrefetchBuilder() {
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+    const load = () => {
+      void import("./components/layout/Builder");
+      void import("./pdf/render");
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(load, 2500);
+    return () => clearTimeout(t);
+  }, []);
+}
+
 export default function App() {
   const view = useCV((s) => s.view);
   const dialog = useUI((s) => s.dialog);
+  usePrefetchBuilder();
   return (
     <div className="min-h-dvh">
       <Header />
