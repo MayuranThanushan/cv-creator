@@ -114,6 +114,22 @@ describe("parseCVText", () => {
   });
 });
 
+describe("parseCVText projects", () => {
+  it("reads name, 'tech · url' line and a description containing numbers like 1.2k", () => {
+    const x = parseCVText(
+      "A Person\nProjects\na11y-lint\nTypeScript, Node.js · github.com/alex/a11y-lint\nOpen-source accessibility linter for JSX with 1.2k GitHub stars.\nweather-app\nA tiny app.\n• 500 users"
+    );
+    expect(x.projects).toHaveLength(2);
+    expect(x.projects?.[0]).toMatchObject({
+      name: "a11y-lint",
+      tech: "TypeScript, Node.js",
+      url: "github.com/alex/a11y-lint",
+      description: "Open-source accessibility linter for JSX with 1.2k GitHub stars.",
+    });
+    expect(x.projects?.[1]).toMatchObject({ name: "weather-app", description: "A tiny app.", bullets: ["500 users"] });
+  });
+});
+
 describe("mergeCV", () => {
   const parsed = parseCVText(CV);
 

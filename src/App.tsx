@@ -7,6 +7,7 @@ import { Toaster } from "./components/ui/Toast";
 import { WipeDialog } from "./components/layout/WipeDialog";
 
 const ImportDialog = lazy(() => import("./components/import/ImportDialog").then((m) => ({ default: m.ImportDialog })));
+const GitHubDialog = lazy(() => import("./components/import/GitHubDialog").then((m) => ({ default: m.GitHubDialog })));
 const Builder = lazy(() => import("./components/layout/Builder").then((m) => ({ default: m.Builder })));
 
 function BuilderFallback() {
@@ -31,7 +32,8 @@ export default function App() {
         <Landing />
       )}
       {dialog === "wipe" && <WipeDialog />}
-      <Suspense fallback={null}>{dialog === "pdf" && <ImportDialog />}</Suspense>
+      <Suspense fallback={null}>{dialog === "pdf" && <ImportDialog />}
+        {dialog === "github" && <GitHubDialog />}</Suspense>
       <Toaster />
     </div>
   );

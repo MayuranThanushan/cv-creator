@@ -73,6 +73,7 @@ const isBullet = (l: string) => BULLET.test(l);
 const stripBullet = (l: string) => l.replace(BULLET, "").trim();
 const cleanEdges = (s: string) => s.replace(/^[\s,|•·–—-]+|[\s,|•·–—-]+$/g, "").replace(/\s{2,}/g, " ").trim();
 const startsLower = (l: string) => /^[a-z(]/.test(l);
+const endsSentence = (l: string) => /[.!?]$/.test(l.trim());
 const splitList = (s: string) =>
   s
     .split(/[,;|•·]/)
@@ -168,7 +169,7 @@ function parseExperience(lines: string[]): Experience[] {
       lastBullet = true;
       continue;
     }
-    if (lastBullet && cur && startsLower(line)) {
+    if (lastBullet && cur && startsLower(line) && !endsSentence(cur.bullets[cur.bullets.length - 1])) {
       cur.bullets[cur.bullets.length - 1] += " " + line.trim();
       continue;
     }
@@ -231,6 +232,12 @@ function parseEducation(lines: string[]): Education[] {
   return out;
 }
 
+/** A web address inside running text: needs a protocol, www, or a path (so "1.2k" and "Node.js" don't count). */
+const findUrl = (line: string) =>
+  line
+    .split(/\s+/)
+    .find((w) => /^(?:https?:\/\/|www\.)\S+$/i.test(w) || /^[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}\/\S*$/i.test(w));
+
 function parseProjects(lines: string[]): Project[] {
   const out: Project[] = [];
   let cur: Project | null = null;
@@ -242,22 +249,33 @@ function parseProjects(lines: string[]): Project[] {
       lastBullet = true;
       continue;
     }
-    if (cur && startsLower(line)) {
+    const prevText = cur ? (lastBullet ? cur.bullets[cur.bullets.length - 1] : cur.description) : "";
+    if (cur && startsLower(line) && prevText && !endsSentence(prevText)) {
       if (lastBullet) cur.bullets[cur.bullets.length - 1] += " " + line.trim();
       else cur.description = `${cur.description} ${line.trim()}`.trim();
       continue;
     }
-    if (!cur || cur.bullets.length || cur.description) {
+    lastBullet = false;
+    const url = findUrl(line);
+    // "Tech, Stack · github.com/x/y" directly under the name
+    if (cur && !cur.description && !cur.bullets.length && !cur.tech && !cur.url && (url || /\s[·|•]\s/.test(line))) {
+      for (const part of line.split(/\s+[·|•]\s+/)) {
+        const u = findUrl(part);
+        if (u && !cur.url) cur.url = cleanUrl(u);
+        else if (part.trim()) cur.tech = cur.tech ? `${cur.tech}, ${part.trim()}` : part.trim();
+      }
+      continue;
+    }
+    const looksLikeName = line.split(/\s+/).length <= 6 && !/[.!?]$/.test(line.trim());
+    if (!cur || ((cur.bullets.length || cur.description) && looksLikeName)) {
       cur = newProject();
-      const url = line.split(/\s+/).find((w) => URLISH.test(w) && w.includes("."));
       const rest = cleanEdges(url ? line.replace(url, " ") : line);
       const [name, tech] = rest.split(/\s+[|–—-]\s+/);
       Object.assign(cur, { name: (name ?? "").trim(), tech: (tech ?? "").trim(), url: url ? cleanUrl(url) : "" });
       out.push(cur);
     } else {
-      cur.description = line.trim();
+      cur.description = cur.description ? `${cur.description} ${line.trim()}` : line.trim();
     }
-    lastBullet = false;
   }
   return out;
 }
@@ -278,17 +296,26 @@ function parseSkills(lines: string[]): SkillGroup[] {
 }
 
 function parseCerts(lines: string[]): Cert[] {
-  return lines.map((raw) => {
-    let line = isBullet(raw) ? stripBullet(raw) : raw.trim();
+  const out: Cert[] = [];
+  for (const raw of lines) {
+    const bullet = isBullet(raw);
+    let line = bullet ? stripBullet(raw) : raw.trim();
     let date = "";
     const m = SINGLE.exec(line);
     if (m && toMonth(m[1])) {
       date = toMonth(m[1]);
       line = cleanEdges(line.replace(m[0], " "));
     }
+    const prev = out[out.length - 1];
+    // An undated, unbulleted line right under a certificate with no issuer is that issuer.
+    if (prev && !prev.issuer && !bullet && !date && line) {
+      prev.issuer = line;
+      continue;
+    }
     const [name, issuer] = line.split(/\s+[|–—-]\s+|,\s+/);
-    return newCert({ name: (name ?? "").trim(), issuer: (issuer ?? "").trim(), date });
-  });
+    out.push(newCert({ name: (name ?? "").trim(), issuer: (issuer ?? "").trim(), date }));
+  }
+  return out.filter((c) => c.name);
 }
 
 function parseLanguages(lines: string[]): Language[] {

@@ -43,5 +43,10 @@ describe("PDF round trip", () => {
     expect(r.experience?.[0].bullets).toHaveLength(3);
     expect(r.education?.[0]).toMatchObject({ degree: "BSc Computer Science", institute: "University of Leeds" });
     expect(r.skills?.flatMap((g) => g.items)).toContain("TypeScript");
+    expect(r.projects).toHaveLength(1);
+    expect(r.projects?.[0]).toMatchObject({ name: "a11y-lint", tech: "TypeScript, Node.js", url: "github.com/alexmorgan/a11y-lint" });
+    expect(r.certifications).toHaveLength(1);
+    expect(r.certifications?.[0]).toMatchObject({ name: "AWS Certified Cloud Practitioner", issuer: "Amazon Web Services", date: "2023-05" });
+    expect(r.languages?.map((l) => l.name)).toEqual(["English", "Spanish"]);
   }, 30000);
 });
